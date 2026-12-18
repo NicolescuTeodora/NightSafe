@@ -49,6 +49,22 @@ public class TrackingWebSocketHandler extends TextWebSocketHandler {
     @Override
     public void afterConnectionClosed(WebSocketSession connection, CloseStatus status) {
         subscribers.values().forEach(set -> set.remove(connection));
+        subscribers.values().removeIf(Set::isEmpty);
+    }
+
+    /** The trip ended: its companions get no more events, so their connections are closed. */
+    public void closeTrip(String token) {
+        Set<WebSocketSession> connections = subscribers.remove(token);
+        if (connections == null) {
+            return;
+        }
+        for (WebSocketSession connection : connections) {
+            try {
+                connection.close(CloseStatus.NORMAL);
+            } catch (IOException e) {
+                log.debug("WebSocket close failed: {}", e.getMessage());
+            }
+        }
     }
 
     /**

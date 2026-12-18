@@ -2,6 +2,7 @@ package ro.nightsafe.exception;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -30,6 +31,12 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, Object>> handleUnreadable(HttpMessageNotReadableException e) {
         return body(HttpStatus.BAD_REQUEST.value(), "Datele trimise nu sunt valide.");
+    }
+
+    /** Two requests created the same username or e-mail at the same moment: the database refused the second. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleConflict(DataIntegrityViolationException e) {
+        return body(HttpStatus.CONFLICT.value(), "Datele există deja (de exemplu username-ul sau e-mailul).");
     }
 
     @ExceptionHandler(Exception.class)

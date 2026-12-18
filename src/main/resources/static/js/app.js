@@ -24,7 +24,8 @@ const state = {
   fixedOrigin: null,       // { lat, lng, label } when the start is picked on the map
   fixedDestination: null,  // { lat, lng, label } when a favourite, a safe haven or a map point is chosen
   pickTarget: null,        // "origin" | "destination" while the user picks a place on the map
-  pickMarkers: {},         // marker of each place picked on the map
+  pickMarkers: {},
+  wakeLock: null,          // keeps the screen on during a trip         // marker of each place picked on the map
   contacts: [],
   havens: [],
   havenMarkers: [],        // { haven, marker }
@@ -776,7 +777,7 @@ function showTrip() {
   $("tripEta").textContent = formatTime(trip.oraEstimataSosire);
   $("tripLink").value = companionLink();
   $("tripBanner").className = "banner info";
-  $("tripBanner").textContent = "Ești pe drum. Locația se trimite automat.";
+  $("tripBanner").textContent = "Ești pe drum. Ține aplicația deschisă: locația se trimite automat.";
 
   hideAlert();
   toggleDangerPanel(false);
@@ -830,7 +831,35 @@ function startPositionUpdates(simulate) {
 
   sendPosition();
   state.gpsTimer = setInterval(sendPosition, GPS_INTERVAL_MS);
+  keepScreenOn();
 }
+
+/**
+ * A phone with a locked screen stops sending its position (on iPhone, web apps get no GPS in the
+ * background). During a trip the app asks the browser to keep the screen on.
+ */
+async function keepScreenOn() {
+  if (!("wakeLock" in navigator) || state.wakeLock) return;
+  try {
+    state.wakeLock = await navigator.wakeLock.request("screen");
+    state.wakeLock.addEventListener("release", () => { state.wakeLock = null; });
+  } catch {
+    // Refused (for example while the page is in the background); retried when it is visible again.
+  }
+}
+
+function releaseScreen() {
+  if (state.wakeLock) state.wakeLock.release();
+  state.wakeLock = null;
+}
+
+// Back in the app during a trip: keep the screen on again and send the position at once.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && state.trip) {
+    keepScreenOn();
+    sendPosition();
+  }
+});
 
 function advanceSimulation() {
   const sim = state.simulation;
@@ -977,6 +1006,7 @@ async function cancelTrip() {
 
 function endTrip(message) {
   clearInterval(state.gpsTimer);
+  releaseScreen();
   clearInterval(state.etaTimer);
   state.simulation = null;
   state.trip = null;

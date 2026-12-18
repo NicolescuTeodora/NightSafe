@@ -10,8 +10,9 @@ RUN mvn -q package -DskipTests
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
-# The free server has 512 MB of memory.
-ENV JAVA_TOOL_OPTIONS="-Xmx300m -XX:+UseSerialGC"
+# The free server has 512 MB of memory; times are shown in Romanian time, not the server's UTC.
+ENV TZ=Europe/Bucharest
+ENV JAVA_TOOL_OPTIONS="-Xmx300m -XX:+UseSerialGC -Duser.timezone=Europe/Bucharest"
 ENV SPRING_PROFILES_ACTIVE=cloud
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

@@ -82,6 +82,15 @@ iPhone-ul cere **HTTPS** pentru instalare și pentru GPS, așa că pornești un 
 
 Adresa tunelului se schimbă la fiecare pornire. Limita unei PWA pe iPhone: locația nu se trimite cu ecranul blocat.
 
+## 5b. Online (Render + Neon), fără laptop pornit
+- Aplicația: **Render** (Docker, plan Free, Frankfurt), construită automat din GitHub la fiecare `git push`.
+- Baza de date: **Neon** (PostgreSQL pe AWS, Frankfurt).
+- Variabile pe Render (Environment): `GOOGLE_MAPS_KEY`, `DATABASE_URL`, `DB_USER`, `DB_PASSWORD`,
+  `NIGHTSAFE_BASE_URL`, `ADMIN_PASSWORD`, `TZ=Europe/Bucharest`. Setările sunt în `application-cloud.properties`.
+- Contul admin online folosește parola din `ADMIN_PASSWORD`, nu `Admin2026!`.
+- Planul gratuit adoarme după 15 minute fără trafic; un job pe cron-job.org accesează site-ul la 10 minute.
+- În timpul unui Walk With Me aplicația ține ecranul aprins (Wake Lock), pentru că un iPhone blocat nu mai trimite locația.
+
 ## 6. Securitate
 
 Analiza completă (ce riscuri are aplicația, unde era vulnerabilă, ce am rezolvat și ce rămâne) este în `docs/SECURITATE.md`.

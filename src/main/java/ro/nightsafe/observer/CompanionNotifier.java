@@ -36,8 +36,14 @@ public class CompanionNotifier implements TripObserver {
                     "motiv", event.trigger().name(),
                     "mesaj", event.message()));
             case MARKED_SAFE -> webSocket.publish(token, Map.of("tip", "in_siguranta", "mesaj", event.message()));
-            case ARRIVED -> webSocket.publish(token, Map.of("tip", "finalizat", "oraSosire", event.time().toString()));
-            case CANCELLED -> webSocket.publish(token, Map.of("tip", "anulat"));
+            case ARRIVED -> {
+                webSocket.publish(token, Map.of("tip", "finalizat", "oraSosire", event.time().toString()));
+                webSocket.closeTrip(token);
+            }
+            case CANCELLED -> {
+                webSocket.publish(token, Map.of("tip", "anulat"));
+                webSocket.closeTrip(token);
+            }
             case STARTED -> {
                 // The companion does not have the link yet when the trip starts.
             }

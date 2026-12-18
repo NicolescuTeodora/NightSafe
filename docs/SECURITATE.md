@@ -44,3 +44,10 @@ Analiza pornește de la trei întrebări: **ce poate fi furat**, **cine poate ab
 - **Contul de administrator** cu autentificare în doi pași (2FA) și un jurnal al acțiunilor lui.
 - **Actualizarea dependențelor** (Spring Boot, driverul PostgreSQL) și o scanare automată, de exemplu OWASP Dependency-Check.
 - **Consimțământul GDPR** la crearea contului, pentru localizare și pentru datele persoanelor de contact.
+
+## Verificarea finală (decembrie 2026)
+- Încercările greșite de login expiră după 15 minute, iar lista lor se curăță automat (nu mai crește la infinit).
+- Conexiunile WebSocket ale însoțitorului se închid când drumul se termină; intrările goale sunt șterse.
+- Două înregistrări simultane cu același username/e-mail primesc 409 („există deja”), nu 500.
+- Pe server: secretele sunt variabile de mediu Render; parola contului admin online vine din `ADMIN_PASSWORD`.
+- Fusul orar al serverului este setat (`TZ=Europe/Bucharest`), altfel orele din e-mailuri și din aplicație erau cu 2 ore în urmă.

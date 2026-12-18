@@ -96,6 +96,7 @@ public class SesiuneService {
         // Only one active trip per user: an unfinished previous trip is cancelled.
         findActive(user).ifPresent(previous -> {
             previous.setStatus(StatusSesiune.ANULAT);
+            previous.setOraRealaSosire(LocalDateTime.now());
             events.notifyObservers(TripEvent.cancelled(previous));
         });
 

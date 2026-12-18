@@ -224,6 +224,11 @@ button.small { width: auto; padding: 6px 12px; font-size: 12px; margin: 0; }
 .sos-overlay h1 { font-size: 46px; color: inherit; }
 .sos-overlay button { max-width: 360px; padding: 14px; background: #111; }
 .sos-contacts { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.sos-contacts a.call {
+  width: 100%; max-width: 360px; padding: 14px; border-radius: 99px; text-align: center;
+  background: #fff; color: #b91c1c; font-size: 17px; font-weight: 800; text-decoration: none;
+}
+.sos-overlay.flash .sos-contacts a.call { background: #b91c1c; color: #fff; }
 
 /* ---------- Toasts ---------- */
 #toast {

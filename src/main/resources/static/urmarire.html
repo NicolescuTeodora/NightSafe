@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#3d4cf5" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="NightSafe" />
+  <title>NightSafe · Însoțitor</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="panel">
+    <h1>NightSafe</h1>
+    <small>Însoțitor virtual · Walk With Me</small>
+
+    <div id="status" class="banner info" style="margin-top:16px">Se încarcă…</div>
+    <div id="alert" class="banner alert hidden"></div>
+    <a id="btnCallPedestrian" class="call hidden" href="#">📞 Sună-l/o acum</a>
+    <button class="secondary notify-box hidden" id="btnEnableNotifications">🔔 Activează notificările pe acest dispozitiv</button>
+
+    <div id="details" class="hidden">
+      <div class="card">
+        <div class="title"><span id="pedestrian">–</span><span id="routeType" class="badge">–</span></div>
+        Merge spre: <b id="destination">–</b><br />
+        A plecat la: <b id="startTime">–</b><br />
+        Ar trebui să ajungă la: <b id="eta">–</b><br />
+        <small id="remaining"></small>
+      </div>
+      <div class="card">
+        Ultima poziție primită: <b id="lastUpdate">–</b><br />
+        <small id="connection">Conectare…</small>
+      </div>
+      <button class="secondary" id="btnCenter">Centrează pe el/ea</button>
+      <p><small>Dacă primești o alertă și persoana nu răspunde la telefon, sună la <a href="tel:112">112</a>.</small></p>
+    </div>
+  </aside>
+  <div id="map" class="map"></div>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/urmarire.js"></script>
+</body>
+</html>

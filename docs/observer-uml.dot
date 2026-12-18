@@ -1,0 +1,92 @@
+digraph Observer {
+  graph [rankdir=TB, splines=polyline, nodesep=0.9, ranksep=0.75, fontname="Helvetica", bgcolor="white", pad=0.3];
+  node  [shape=plain, fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=10, color="#333333"];
+
+  SesiuneService [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#f3f4f6">
+      <tr><td><i>«event source»</i></td></tr>
+      <tr><td><b>SesiuneService</b></td></tr>
+      <tr><td align="left" balign="left" bgcolor="white">- events: TripEventSubject</td></tr>
+      <tr><td align="left" balign="left" bgcolor="white">+ start(user, request)<br/>+ updatePosition(user, id, gps)<br/>+ reportDanger(user, id, request)<br/>+ markSafe(user, id)<br/>+ finish(user, id) / cancel(user, id)</td></tr>
+    </table>>];
+
+  Subject [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#ede9fe">
+      <tr><td><i>«Subject»</i></td></tr>
+      <tr><td><b>TripEventSubject</b></td></tr>
+      <tr><td align="left" balign="left" bgcolor="white">- observers: List&lt;TripObserver&gt;</td></tr>
+      <tr><td align="left" balign="left" bgcolor="white">+ attach(o: TripObserver)<br/>+ detach(o: TripObserver)<br/>+ notifyObservers(e: TripEvent)</td></tr>
+    </table>>];
+
+  Observer [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#ede9fe">
+      <tr><td><i>«interface» Observer</i></td></tr>
+      <tr><td><b>TripObserver</b></td></tr>
+      <tr><td align="left" balign="left" bgcolor="white">+ update(e: TripEvent)</td></tr>
+    </table>>];
+
+  Event [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#fef3c7">
+      <tr><td><i>«record» state</i></td></tr>
+      <tr><td><b>TripEvent</b></td></tr>
+      <tr><td align="left" balign="left" bgcolor="white">+ type: TripEventType<br/>+ user: Utilizator<br/>+ trip: SesiuneDeplasare<br/>+ trackingLink: String<br/>+ message: String<br/>+ trigger: TipDeclansare<br/>+ lat, lng: Double<br/>+ time: LocalDateTime</td></tr>
+      <tr><td align="left" balign="left" bgcolor="white">+ started(...) / positionUpdated(...)<br/>+ alertRaised(...) / markedSafe(...)<br/>+ arrived(...) / cancelled(...)</td></tr>
+    </table>>];
+
+  EventType [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#fef3c7">
+      <tr><td><i>«enum»</i></td></tr>
+      <tr><td><b>TripEventType</b></td></tr>
+      <tr><td align="left" balign="left" bgcolor="white">STARTED<br/>POSITION_UPDATED<br/>ALERT_RAISED<br/>MARKED_SAFE<br/>ARRIVED<br/>CANCELLED</td></tr>
+    </table>>];
+
+  Companion [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#dcfce7">
+      <tr><td><i>«ConcreteObserver»</i></td></tr>
+      <tr><td><b>CompanionNotifier</b></td></tr>
+      <tr><td align="left" balign="left" bgcolor="white">- webSocket: TrackingWebSocketHandler</td></tr>
+      <tr><td align="left" balign="left" bgcolor="white">+ update(e: TripEvent)</td></tr>
+    </table>>];
+
+  Contacts [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#dcfce7">
+      <tr><td><i>«ConcreteObserver»</i></td></tr>
+      <tr><td><b>EmergencyContactsNotifier</b></td></tr>
+      <tr><td align="left" balign="left" bgcolor="white">- email: EmailService<br/>- contacte: ContactUrgentaRepository</td></tr>
+      <tr><td align="left" balign="left" bgcolor="white">+ update(e: TripEvent)</td></tr>
+    </table>>];
+
+  Logger [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#dcfce7">
+      <tr><td><i>«ConcreteObserver»</i></td></tr>
+      <tr><td><b>TripActivityLogger</b></td></tr>
+      <tr><td align="left" balign="left" bgcolor="white">+ update(e: TripEvent)</td></tr>
+    </table>>];
+
+  Detector [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#dcfce7">
+      <tr><td><i>«ConcreteObserver»</i></td></tr>
+      <tr><td><b>UnsafeZoneDetector</b></td></tr>
+      <tr><td align="left" balign="left" bgcolor="white">- zones: UnsafeZoneService</td></tr>
+      <tr><td align="left" balign="left" bgcolor="white">+ update(e: TripEvent)</td></tr>
+    </table>>];
+
+  { rank=same; SesiuneService; Event; }
+  { rank=same; Subject; EventType; }
+
+  SesiuneService -> Subject [arrowhead=vee, xlabel=" notifyObservers(e) "];
+  SesiuneService -> Event   [style=dashed, arrowhead=vee, label="  «create»  "];
+  Event -> EventType        [arrowhead=vee];
+  Subject -> Observer       [arrowtail=odiamond, dir=back, arrowhead=vee, headlabel="0..*  ", xlabel=" observers "];
+
+  Companion -> Observer [style=dashed, arrowhead=empty];
+  Contacts  -> Observer [style=dashed, arrowhead=empty];
+  Logger    -> Observer [style=dashed, arrowhead=empty];
+  Detector  -> Observer [style=dashed, arrowhead=empty];
+
+  Observer -> Companion [style=invis];
+  Observer -> Contacts  [style=invis];
+  Observer -> Logger    [style=invis];
+  Observer -> Detector  [style=invis];
+}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#3d4cf5" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="NightSafe" />
+  <title>NightSafe</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div class="center-page">
+  <div class="box">
+    <h1>NightSafe</h1>
+    <span class="subtitle">Ajungi acasă în siguranță, chiar și noaptea</span>
+
+    <!-- Login -->
+    <form id="formLogin" autocomplete="on">
+      <label for="loginUser">E-mail sau username</label>
+      <input id="loginUser" autocomplete="username" placeholder="exemplu@yahoo.com" required />
+      <label for="loginPass">Parolă</label>
+      <input id="loginPass" type="password" autocomplete="current-password" placeholder="parola" required />
+      <button type="submit">Autentificare</button>
+      <a href="#" class="switch" id="showRegister">Nu ai cont? Creează unul</a>
+    </form>
+
+    <!-- Sign-up -->
+    <form id="formRegister" class="hidden">
+      <label for="regUser">Username</label>
+      <input id="regUser" autocomplete="username" placeholder="ex. ana_pop" required />
+      <label for="regEmail">E-mail</label>
+      <input id="regEmail" type="email" autocomplete="email" placeholder="exemplu@yahoo.com" required />
+      <label for="regPhone">Telefon</label>
+      <input id="regPhone" type="tel" autocomplete="tel" placeholder="07xx xxx xxx" />
+      <label for="regPass">Parolă</label>
+      <input id="regPass" type="password" autocomplete="new-password" placeholder="minim 8 caractere, litere și cifre" required />
+      <button type="submit">Creează contul</button>
+      <a href="#" class="switch" id="showLogin">Ai deja cont? Autentifică-te</a>
+    </form>
+  </div>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/login.js"></script>
+</body>
+</html>

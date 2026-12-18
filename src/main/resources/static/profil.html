@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#3d4cf5" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="NightSafe" />
+  <title>NightSafe · Profil</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <div>
+      <h1>Profilul meu</h1>
+      <small id="account">…</small>
+    </div>
+    <nav>
+      <a href="/index.html">← Înapoi la hartă</a>
+      <button id="btnLogout">Ieși</button>
+    </nav>
+  </div>
+
+  <div id="welcome" class="banner info hidden" style="margin-top:16px">
+    Contul a fost creat! Adaugă acum cel puțin o persoană de contact: ea primește alertele și e-mailul când ajungi.
+    <a class="next-step" href="/locuri-nesigure.html?nou=1">Pasul următor: locurile pe care le eviți noaptea →</a>
+  </div>
+
+  <h2>Telefonul meu</h2>
+  <div class="row">
+    <input id="phone" type="tel" placeholder="07xx xxx xxx" />
+    <button id="btnSavePhone" style="flex:0 0 120px">Salvează</button>
+  </div>
+
+  <div class="grid2">
+    <section>
+      <h2>Persoane de contact</h2>
+      <div id="contactList"></div>
+      <div class="card">
+        <input id="contactName" placeholder="Nume (ex. Mama)" />
+        <input id="contactPhone" type="tel" placeholder="Telefon" />
+        <input id="contactEmail" type="email" placeholder="E-mail (primește alertele)" />
+        <button id="btnAddContact">Adaugă contact</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Locuri favorite</h2>
+      <div id="favouriteList"></div>
+      <div class="card">
+        <input id="favLabel" placeholder="Etichetă (ex. Cămin, Acasă, Facultate)" />
+        <input id="favAddress" placeholder="Adresa" />
+        <small>Caut adresa pe hartă, sau apasă direct pe hartă pentru a alege locul.</small>
+        <div id="map" class="mini-map"></div>
+        <button class="secondary" id="btnFindAddress">Caută adresa</button>
+        <button id="btnAddFavourite">Salvează locul</button>
+      </div>
+    </section>
+  </div>
+
+  <h2>Locuri nesigure</h2>
+  <div class="card">
+    Știi locuri în care nu te simți în siguranță noaptea? Marchează-le pe hartă, cu o scurtă explicație.
+    <a class="next-step" href="/locuri-nesigure.html">Marchează locuri nesigure →</a>
+  </div>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/profil.js"></script>
+</body>
+</html>

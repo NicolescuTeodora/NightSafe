@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#3d4cf5" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="NightSafe" />
+  <title>NightSafe · Locuri nesigure</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="panel">
+    <div class="topbar">
+      <div>
+        <h1>NightSafe</h1>
+        <small id="stepInfo">Ajută comunitatea</small>
+      </div>
+      <nav>
+        <a href="/index.html">Harta</a>
+      </nav>
+    </div>
+
+    <h2>Ce locuri eviți noaptea?</h2>
+    <p><small>
+      Apasă pe hartă pe fiecare loc în care nu te simți în siguranță și scrie pe scurt de ce.
+      Un administrator le verifică, apoi apar pe hartă pentru toți utilizatorii.
+    </small></p>
+
+    <div id="placeList"></div>
+    <p id="emptyHint" class="hint">Niciun loc marcat încă. Apasă pe hartă.</p>
+
+    <button id="btnSend">Trimite locurile</button>
+    <button class="ghost" id="btnSkip">Sari peste</button>
+  </aside>
+
+  <div id="map" class="map"></div>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/locuri-nesigure.js"></script>
+</body>
+</html>

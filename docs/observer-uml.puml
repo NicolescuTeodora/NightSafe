@@ -1,0 +1,74 @@
+@startuml
+title NightSafe - Observer pattern (Walk With Me)
+skinparam classAttributeIconSize 0
+
+class SesiuneService <<event source>> {
+  - events : TripEventSubject
+  + start(user, request)
+  + updatePosition(user, id, gps)
+  + reportDanger(user, id, request)
+  + markSafe(user, id)
+  + finish(user, id)
+  + cancel(user, id)
+}
+
+class TripEventSubject <<Subject>> {
+  - observers : List<TripObserver>
+  + attach(o : TripObserver)
+  + detach(o : TripObserver)
+  + notifyObservers(e : TripEvent)
+}
+
+interface TripObserver <<Observer>> {
+  + update(e : TripEvent)
+}
+
+class CompanionNotifier <<ConcreteObserver>> {
+  - webSocket : TrackingWebSocketHandler
+  + update(e : TripEvent)
+}
+
+class EmergencyContactsNotifier <<ConcreteObserver>> {
+  - email : EmailService
+  - contacte : ContactUrgentaRepository
+  + update(e : TripEvent)
+}
+
+class TripActivityLogger <<ConcreteObserver>> {
+  + update(e : TripEvent)
+}
+
+class UnsafeZoneDetector <<ConcreteObserver>> {
+  - zones : UnsafeZoneService
+  + update(e : TripEvent)
+}
+
+class TripEvent <<record>> {
+  + type : TripEventType
+  + user : Utilizator
+  + trip : SesiuneDeplasare
+  + trackingLink : String
+  + message : String
+  + trigger : TipDeclansare
+  + lat, lng : Double
+  + time : LocalDateTime
+}
+
+enum TripEventType {
+  STARTED
+  POSITION_UPDATED
+  ALERT_RAISED
+  MARKED_SAFE
+  ARRIVED
+  CANCELLED
+}
+
+SesiuneService --> TripEventSubject : notifyObservers(e)
+SesiuneService ..> TripEvent : <<create>>
+TripEventSubject o--> "0..*" TripObserver : observers
+TripObserver <|.. CompanionNotifier
+TripObserver <|.. EmergencyContactsNotifier
+TripObserver <|.. TripActivityLogger
+TripObserver <|.. UnsafeZoneDetector
+TripEvent --> TripEventType
+@enduml

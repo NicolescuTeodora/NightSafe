@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#3d4cf5" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="NightSafe" />
+  <title>NightSafe · Administrare</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="panel panel-wide">
+    <div class="topbar">
+      <div>
+        <h1>Dispecerat</h1>
+        <small id="account">…</small>
+      </div>
+      <nav>
+        <a href="/index.html">Harta pietonului</a>
+        <button id="btnLogout">Ieși</button>
+      </nav>
+    </div>
+
+    <div class="tabs">
+      <button data-tab="reports" class="active">Sesizări</button>
+      <button data-tab="havens">Locuri sigure</button>
+      <button data-tab="alerts">Alerte</button>
+    </div>
+
+    <!-- Hazard moderation -->
+    <section id="tab-reports">
+      <div class="card">
+        <b>Date inițiale din OpenStreetMap</b><br />
+        <small>Străzile și aleile din Cluj-Napoca marcate ca neluminate. Se adaugă aprobate; la un nou import
+          apar doar cele noi. Le poți respinge sau șterge oricând.</small>
+        <button id="btnImportOsm" style="margin-top:8px">Importă zonele neluminate</button>
+      </div>
+      <div class="row">
+        <select id="statusFilter">
+          <option value="IN_ASTEPTARE">În așteptare</option>
+          <option value="APROBAT">Aprobate</option>
+          <option value="RESPINS">Respinse</option>
+          <option value="">Toate</option>
+        </select>
+        <select id="sourceFilter">
+          <option value="">Toate sursele</option>
+          <option value="UTILIZATOR">De pe hartă</option>
+          <option value="INREGISTRARE">La înregistrare</option>
+          <option value="OPENSTREETMAP">OpenStreetMap</option>
+          <option value="ALERTE_REPETATE">Alerte repetate</option>
+        </select>
+      </div>
+      <table>
+        <thead><tr><th>Loc</th><th>Raportat</th><th>Status</th><th></th></tr></thead>
+        <tbody id="reportRows"></tbody>
+      </table>
+    </section>
+
+    <!-- Safe havens -->
+    <section id="tab-havens" class="hidden">
+      <div class="card">
+        <b>Locuri reale din Google Places</b><br />
+        <small id="importInfo">Farmacii, spitale, poliție, benzinării, hoteluri și stații de taxi din Cluj-Napoca.</small>
+        <button id="btnImport" style="margin-top:8px">Importă / actualizează din Google</button>
+      </div>
+
+      <div class="card">
+        <b id="formTitle">Adaugă manual un loc sigur</b>
+        <input id="havenName" placeholder="Nume" style="margin-top:8px" />
+        <div class="row">
+          <select id="havenType">
+            <option value="FARMACIE">Farmacie</option>
+            <option value="SPITAL">Spital</option>
+            <option value="POLITIE">Poliție</option>
+            <option value="BENZINARIE">Benzinărie</option>
+            <option value="HOTEL">Hotel</option>
+            <option value="TAXI">Taxi</option>
+          </select>
+          <input id="havenPhone" placeholder="Telefon" />
+        </div>
+        <input id="havenAddress" placeholder="Adresa" />
+        <label class="check"><input type="checkbox" id="havenNonStop" checked /> Deschis non-stop</label>
+        <div class="row hidden" id="havenHours">
+          <div><label for="havenOpens">Se deschide</label><input id="havenOpens" type="time" /></div>
+          <div><label for="havenCloses">Se închide</label><input id="havenCloses" type="time" /></div>
+        </div>
+        <div class="row">
+          <input id="havenLat" placeholder="Latitudine" />
+          <input id="havenLng" placeholder="Longitudine" />
+        </div>
+        <small>Apasă pe hartă ca să completezi poziția.</small>
+        <div class="row" style="margin-top:8px">
+          <button id="btnSaveHaven">Salvează</button>
+          <button class="ghost" id="btnClearHaven">Golește</button>
+        </div>
+      </div>
+
+      <input id="havenSearch" placeholder="Caută după nume sau adresă…" />
+      <table>
+        <thead><tr><th>Loc</th><th>Program</th><th></th></tr></thead>
+        <tbody id="havenRows"></tbody>
+      </table>
+    </section>
+
+    <!-- Alerts -->
+    <section id="tab-alerts" class="hidden">
+      <button class="secondary" id="btnReloadAlerts">Reîncarcă</button>
+      <table>
+        <thead><tr><th>Când</th><th>Cine</th><th>Motiv</th><th></th></tr></thead>
+        <tbody id="alertRows"></tbody>
+      </table>
+    </section>
+  </aside>
+  <div id="map" class="map"></div>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

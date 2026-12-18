@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#3d4cf5" />
+  <meta name="theme-color" content="#b23a64" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icons/favicon-32.png" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -15,116 +15,147 @@
   <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
-<div class="app">
+<div class="app with-tabs">
+  <button class="locate-btn hidden" id="btnLocate" title="Locația mea" aria-label="Locația mea">◎</button>
   <aside class="panel">
+    <button class="sheet-handle" aria-label="Arată harta"></button>
     <div class="topbar">
-      <div>
-        <h1>NightSafe</h1>
-        <small id="greeting">…</small>
+      <div class="who">
+        <span class="avatar" id="avatar">N</span>
+        <div>
+          <small id="greetingTime">Bună seara</small>
+          <b id="greeting">…</b>
+        </div>
       </div>
       <nav>
-        <a href="/profil.html">Profil</a>
         <a href="/admin.html" id="linkAdmin" class="hidden">Admin</a>
         <button id="btnLogout">Ieși</button>
       </nav>
     </div>
 
-    <!-- Active trip (Walk With Me) -->
-    <section id="tripPanel" class="hidden">
-      <h2>Walk With Me</h2>
-      <div id="tripBanner" class="banner info">Ești pe drum</div>
-      <div id="alertBox" class="banner alert hidden">
-        <div id="alertBanner"></div>
-        <button class="small ok" id="btnImSafe">Sunt bine acum</button>
+    <!-- Status card: what matters right now -->
+    <div class="hero" id="hero">
+      <div class="hero-main">
+        <small id="heroKicker">NightSafe</small>
+        <b id="heroTitle">Ajungi acasă în siguranță</b>
+        <span id="heroSub">SafeRoute alege drumul cel mai sigur, nu doar cel mai scurt.</span>
       </div>
-      <div class="card">
-        <div class="title"><span id="tripDestination">–</span><span id="tripType" class="badge">–</span></div>
-        Plecare: <b id="tripStart">–</b> · Sosire estimată: <b id="tripEta">–</b><br />
-        <small id="tripRemaining"></small>
+      <div class="hero-stat">
+        <b id="heroStat">–</b>
+        <small id="heroStatLabel">locuri sigure deschise</small>
       </div>
-      <label for="tripLink">Link de urmărire pentru persoanele de încredere:</label>
-      <div class="linkbox">
-        <input id="tripLink" readonly />
-        <button class="small secondary" id="btnCopyLink">Copiază</button>
-        <button class="small secondary" id="btnShareLink">Trimite</button>
-      </div>
-      <button class="warn danger-btn" id="btnDanger">⚠ Mă simt în pericol</button>
-      <div id="dangerPanel" class="card hidden">
-        <b>Anunță persoana care te urmărește</b><br />
-        <small>Alege ce se întâmplă. Pentru o urgență apasă SOS.</small>
-        <div class="chips danger-reasons">
-          <button class="chip" data-reason="Mă urmărește cineva">Mă urmărește cineva</button>
-          <button class="chip" data-reason="Cineva mă deranjează">Cineva mă deranjează</button>
-          <button class="chip" data-reason="Sunt într-o zonă întunecată">Zonă întunecată</button>
-          <button class="chip" data-reason="Nu mă simt bine">Nu mă simt bine</button>
-        </div>
-        <input id="dangerNote" placeholder="Sau scrie un mesaj scurt (opțional)" maxlength="200" />
-        <div class="row">
-          <button class="warn" id="btnSendDanger">Trimite alerta</button>
-          <button class="ghost" id="btnCloseDanger">Renunță</button>
-        </div>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <button class="ok" id="btnArrived">Am ajuns ✓</button>
-        <button class="ghost" id="btnCancelTrip">Oprește</button>
-      </div>
-      <button class="secondary hidden" id="btnPauseSimulation">⏸ Oprește deplasarea simulată</button>
-    </section>
-
-    <!-- Route planning -->
-    <section id="planPanel">
-      <h2>Unde mergi?</h2>
-      <div class="segmented" id="originMode">
-        <button data-mode="current" class="active">📍 Locația curentă</button>
-        <button data-mode="custom">Aleg locul de pornire</button>
-      </div>
-      <div class="field-row hidden" id="originRow">
-        <input id="origin" placeholder="Selectează locul de pornire" />
-        <button class="pick-btn" id="btnPickOrigin" title="Alege pe hartă">📌</button>
-      </div>
-      <div class="field-row">
-        <input id="destination" placeholder="Selectează destinația" />
-        <button class="pick-btn" id="btnPickDestination" title="Alege pe hartă">📌</button>
-      </div>
-      <small id="pickHint" class="hint hidden">Apasă pe hartă pentru a alege locul.</small>
-      <div class="chips" id="favouriteChips"></div>
-      <button id="btnRoutes">Caută trasee</button>
-      <div id="routeList"></div>
-
-      <div id="startBox" class="hidden">
-        <label class="check"><input type="checkbox" id="chkNotifyContacts" checked /> Trimite link-ul pe e-mail persoanelor de contact</label>
-        <label class="check hidden" id="simulateOption"><input type="checkbox" id="chkSimulate" /> Simulează deplasarea pe traseu</label>
-        <button id="btnStartTrip">Pornește cu Walk With Me</button>
-      </div>
-    </section>
-
-    <!-- Safe havens -->
-    <h2>Locuri sigure</h2>
-    <div class="filter-head">
-      <small>Alege ce vrei să vezi pe hartă:</small>
-      <span>
-        <button class="link-btn" id="btnHavensAll">Toate</button> ·
-        <button class="link-btn" id="btnHavensNone">Niciunul</button>
-      </span>
-    </div>
-    <div class="chips" id="havenFilters"></div>
-    <label class="check"><input type="checkbox" id="chkOpenOnly" /> Doar cele deschise acum</label>
-    <button class="secondary" id="btnNearestHavens">Cele mai apropiate deschise acum</button>
-    <div id="havenList"></div>
-
-    <!-- Hazard report -->
-    <h2>Semnalează un loc nesigur</h2>
-    <textarea id="hazardNote" rows="3" maxlength="500"
-              placeholder="De ce nu e sigur locul? (ex.: stradă neluminată, grup de oameni agresivi)"></textarea>
-    <div class="row">
-      <button class="secondary" id="btnReportOnMap">Aleg locul pe hartă</button>
-      <button class="secondary" id="btnReportHere">Unde sunt acum</button>
     </div>
 
-    <p><small>
-      Pe hartă: <span style="color:#6d4cf5">━</span> SafeRoute · <span style="color:#ff5252">┅</span> traseul scurt ·
-      🟠 loc nesigur · iconițele colorate sunt locuri sigure (gri = închis acum) · 🔵 tu
-    </small></p>
+    <nav class="tabbar" id="tabbar">
+      <button data-tab="map" class="map-tab"><span>🗺️</span>Hartă</button>
+      <button data-tab="routes" class="active"><span>🧭</span>Trasee</button>
+      <button data-tab="havens"><span>🛡️</span>Sigure</button>
+      <button data-tab="report"><span>⚠️</span>Semnalează</button>
+      <a href="/profil.html"><span>👤</span>Profil</a>
+    </nav>
+
+    <div class="tab-page" data-page="routes">
+      <!-- Active trip (Walk With Me) -->
+      <section id="tripPanel" class="hidden">
+        <h2>Walk With Me</h2>
+        <div id="tripBanner" class="banner info">Ești pe drum</div>
+        <div id="alertBox" class="banner alert hidden">
+          <div id="alertBanner"></div>
+          <button class="small ok" id="btnImSafe">Sunt bine acum</button>
+        </div>
+        <div class="card">
+          <div class="title"><span id="tripDestination">–</span><span id="tripType" class="badge">–</span></div>
+          Plecare: <b id="tripStart">–</b> · Sosire estimată: <b id="tripEta">–</b><br />
+          <small id="tripRemaining"></small>
+        </div>
+        <label for="tripLink">Link de urmărire pentru persoanele de încredere:</label>
+        <div class="linkbox">
+          <input id="tripLink" readonly />
+          <button class="small secondary" id="btnCopyLink">Copiază</button>
+          <button class="small secondary" id="btnShareLink">Trimite</button>
+        </div>
+        <button class="warn danger-btn" id="btnDanger">⚠ Mă simt în pericol</button>
+        <div id="dangerPanel" class="card hidden">
+          <b>Anunță persoana care te urmărește</b><br />
+          <small>Alege ce se întâmplă. Pentru o urgență apasă SOS.</small>
+          <div class="chips danger-reasons">
+            <button class="chip" data-reason="Mă urmărește cineva">Mă urmărește cineva</button>
+            <button class="chip" data-reason="Cineva mă deranjează">Cineva mă deranjează</button>
+            <button class="chip" data-reason="Sunt într-o zonă întunecată">Zonă întunecată</button>
+            <button class="chip" data-reason="Nu mă simt bine">Nu mă simt bine</button>
+          </div>
+          <input id="dangerNote" placeholder="Sau scrie un mesaj scurt (opțional)" maxlength="200" />
+          <div class="row">
+            <button class="warn" id="btnSendDanger">Trimite alerta</button>
+            <button class="ghost" id="btnCloseDanger">Renunță</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="ok" id="btnArrived">Am ajuns ✓</button>
+          <button class="ghost" id="btnCancelTrip">Oprește</button>
+        </div>
+        <button class="secondary hidden" id="btnPauseSimulation">⏸ Oprește deplasarea simulată</button>
+      </section>
+
+      <!-- Route planning -->
+      <section id="planPanel">
+        <h2>Unde mergi?</h2>
+        <div class="segmented" id="originMode">
+          <button data-mode="current" class="active">📍 Locația curentă</button>
+          <button data-mode="custom">Aleg locul de pornire</button>
+        </div>
+        <div class="field-row hidden" id="originRow">
+          <input id="origin" placeholder="Selectează locul de pornire" />
+          <button class="pick-btn" id="btnPickOrigin" title="Alege pe hartă">📌</button>
+        </div>
+        <div class="field-row">
+          <input id="destination" placeholder="Selectează destinația" />
+          <button class="pick-btn" id="btnPickDestination" title="Alege pe hartă">📌</button>
+        </div>
+        <small id="pickHint" class="hint hidden">Apasă pe hartă pentru a alege locul.</small>
+        <div class="chips" id="favouriteChips"></div>
+        <button id="btnRoutes">Caută trasee</button>
+        <div id="routeList"></div>
+
+        <div id="startBox" class="hidden">
+          <label class="check"><input type="checkbox" id="chkNotifyContacts" checked /> Trimite link-ul pe e-mail persoanelor de contact</label>
+          <label class="check hidden" id="simulateOption"><input type="checkbox" id="chkSimulate" /> Simulează deplasarea pe traseu</label>
+          <button id="btnStartTrip">Pornește cu Walk With Me</button>
+        </div>
+      </section>
+      <p class="legend"><small>
+        Pe hartă: <span class="swatch safe"></span> SafeRoute · <span class="swatch short"></span> traseul scurt ·
+        🟠 loc nesigur · iconițele colorate sunt locuri sigure (gri = închis acum) · 🔵 tu
+      </small></p>
+    </div>
+
+    <div class="tab-page hidden" data-page="havens">
+      <h2>Locuri sigure</h2>
+      <!-- Safe havens -->
+      <div class="filter-head">
+        <small>Alege ce vrei să vezi pe hartă:</small>
+        <span>
+          <button class="link-btn" id="btnHavensAll">Toate</button> ·
+          <button class="link-btn" id="btnHavensNone">Niciunul</button>
+        </span>
+      </div>
+      <div class="chips" id="havenFilters"></div>
+      <label class="check"><input type="checkbox" id="chkOpenOnly" /> Doar cele deschise acum</label>
+      <button class="secondary" id="btnNearestHavens">Cele mai apropiate deschise acum</button>
+      <div id="havenList"></div>
+    </div>
+
+    <div class="tab-page hidden" data-page="report">
+      <h2>Semnalează un loc nesigur</h2>
+      <p><small>Scrie pe scurt de ce nu e sigur, apoi alege locul. Un administrator îl verifică înainte să apară pe hartă.</small></p>
+      <!-- Hazard report -->
+      <textarea id="hazardNote" rows="3" maxlength="500"
+                placeholder="De ce nu e sigur locul? (ex.: stradă neluminată, grup de oameni agresivi)"></textarea>
+      <div class="row">
+        <button class="secondary" id="btnReportOnMap">Aleg locul pe hartă</button>
+        <button class="secondary" id="btnReportHere">Unde sunt acum</button>
+      </div>
+    </div>
   </aside>
 
   <div id="map" class="map"></div>
@@ -135,7 +166,6 @@
 <div id="sosOverlay" class="sos-overlay hidden">
   <h1>SOS</h1>
   <div id="sosStatus">Trimit alerta persoanelor de contact…</div>
-  <a class="call" href="tel:112">📞 Sună la 112</a>
   <div id="sosContacts" class="sos-contacts"></div>
   <button id="btnStopSos">Oprește sirena</button>
 </div>

@@ -2,7 +2,7 @@
 // Pages and scripts are fetched from the network first, so changes show up right away.
 // API calls and the live WebSocket are never cached (they carry personal data).
 
-const CACHE = "nightsafe-v2";
+const CACHE = "nightsafe-v4";
 const SHELL = [
   "/login.html", "/index.html", "/profil.html", "/urmarire.html", "/admin.html", "/locuri-nesigure.html",
   "/css/style.css",

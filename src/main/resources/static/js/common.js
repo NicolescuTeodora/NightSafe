@@ -193,3 +193,64 @@ function distanceMeters(a, b) {
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
 }
+
+// =====================================================================
+// Bottom sheet (phones): the panel can be dragged down to show the whole map
+// =====================================================================
+
+const SHEET_COLLAPSED_PX = 100;
+
+/** Sets the sheet to "collapsed", "half" or "full" (does nothing on wide screens). */
+function setSheet(name) {
+  const panel = document.querySelector(".panel");
+  if (!panel || !panel.querySelector(".sheet-handle")) return;
+  panel.style.maxHeight = "";
+  if (name === "half") delete panel.dataset.sheet;
+  else panel.dataset.sheet = name;
+  if (name === "collapsed") panel.scrollTop = 0;
+}
+
+function initBottomSheet() {
+  const panel = document.querySelector(".panel");
+  const handle = panel && panel.querySelector(".sheet-handle");
+  if (!handle) return;
+
+  let startY = 0;
+  let startHeight = 0;
+  let moved = false;
+
+  handle.addEventListener("pointerdown", e => {
+    startY = e.clientY;
+    startHeight = panel.getBoundingClientRect().height;
+    moved = false;
+    panel.classList.add("dragging");
+    handle.setPointerCapture(e.pointerId);
+  });
+
+  handle.addEventListener("pointermove", e => {
+    if (!handle.hasPointerCapture(e.pointerId)) return;
+    const delta = startY - e.clientY;
+    if (Math.abs(delta) > 6) moved = true;
+    const height = Math.min(Math.max(startHeight + delta, SHEET_COLLAPSED_PX), window.innerHeight * 0.88);
+    panel.style.maxHeight = height + "px";
+  });
+
+  handle.addEventListener("pointerup", e => {
+    handle.releasePointerCapture(e.pointerId);
+    panel.classList.remove("dragging");
+    const height = panel.getBoundingClientRect().height;
+
+    if (!moved) {
+      // A tap switches between the map and the panel.
+      setSheet(panel.dataset.sheet === "collapsed" ? "half" : "collapsed");
+      return;
+    }
+    // After a drag the sheet snaps to the nearest position.
+    const stops = { collapsed: SHEET_COLLAPSED_PX, half: window.innerHeight * 0.58, full: window.innerHeight * 0.88 };
+    const nearest = Object.keys(stops).reduce((a, b) => Math.abs(stops[a] - height) < Math.abs(stops[b] - height) ? a : b);
+    setSheet(nearest);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", initBottomSheet);
+

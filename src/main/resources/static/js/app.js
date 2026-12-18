@@ -1,7 +1,7 @@
 // Pedestrian page: SafeRoute, Walk With Me, safe havens, hazard reports and SOS.
 
-const SAFE_ROUTE_COLOR = "#6d4cf5";
-const SHORT_ROUTE_COLOR = "#ff5252";
+const SAFE_ROUTE_COLOR = "#b23a64";
+const SHORT_ROUTE_COLOR = "#8b8f98";
 const GPS_INTERVAL_MS = 4000;          // position update period while walking
 const SIMULATION_STEP_METERS = 25;     // distance "walked" per update in a simulated walk
 const MAX_DETOUR_RATIO = 1.6;          // detours longer than this, relative to the shortest route, are ignored
@@ -49,7 +49,10 @@ init().catch(e => {
 
 async function init() {
   state.user = await requireLogin();
-  $("greeting").textContent = "Salut, " + state.user.username + "!";
+  $("greeting").textContent = state.user.username;
+  $("greetingTime").textContent = greetingForNow();
+  $("avatar").textContent = state.user.username.charAt(0).toUpperCase();
+  updateHero();
   if (state.user.rol === "ADMIN") $("linkAdmin").classList.remove("hidden");
 
   const config = await appConfig();
@@ -71,8 +74,14 @@ async function init() {
 function bindEvents() {
   $("btnLogout").onclick = logout;
   $("btnRoutes").onclick = findRoutes;
+  document.querySelectorAll("#tabbar button[data-tab]").forEach(button => {
+    button.onclick = () => showTab(button.dataset.tab);
+  });
   document.querySelectorAll("#originMode button").forEach(button => {
-    button.onclick = () => setOriginMode(button.dataset.mode);
+    button.onclick = () => {
+      setOriginMode(button.dataset.mode);
+      if (button.dataset.mode === "current" && !state.myPosition && navigator.geolocation) locateMe();
+    };
   });
   $("btnPickOrigin").onclick = () => togglePick("origin");
   $("btnPickDestination").onclick = () => togglePick("destination");
@@ -110,8 +119,13 @@ function bindEvents() {
 // Current position
 // =====================================================================
 
+const GEO_OPTIONS = { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 };
+
 function startGeolocation() {
   if (!navigator.geolocation) return;
+  $("btnLocate").classList.remove("hidden");
+  $("btnLocate").onclick = locateMe;
+
   let first = true;
   navigator.geolocation.watchPosition(position => {
     if (state.simulation) return; // during a simulated walk the position comes from the simulation
@@ -120,10 +134,30 @@ function startGeolocation() {
       state.map.panTo(state.myPosition);
       first = false;
     }
-  }, () => {
-    setOriginMode("custom");
-    toast("Nu am acces la locația curentă. Selectează locul de pornire.", "", 6000);
-  }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+  }, onLocationError, GEO_OPTIONS);
+}
+
+/** Locate button: asks for the position again (a tap lets the browser show its prompt) and centres the map. */
+function locateMe() {
+  navigator.geolocation.getCurrentPosition(position => {
+    setMyPosition({ lat: position.coords.latitude, lng: position.coords.longitude });
+    state.map.panTo(state.myPosition);
+    state.map.setZoom(16);
+    if (state.originMode === "custom" && !$("origin").value.trim()) setOriginMode("current");
+  }, onLocationError, GEO_OPTIONS);
+}
+
+function onLocationError(error) {
+  if (state.myPosition) return; // a position is already known; a single failed reading changes nothing
+  setOriginMode("custom");
+  const isApple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+  const message = error.code !== error.PERMISSION_DENIED
+    ? "Nu îți găsesc locația acum. Încearcă din nou cu butonul ◎ sau selectează locul de pornire."
+    : isApple
+      ? "Locația este blocată. Pe iPhone: Setări → Confidențialitate și securitate → Servicii de localizare → "
+        + "Site-uri Safari → La folosirea aplicației. Apoi apasă ◎."
+      : "Locația este blocată. Permite accesul la locație din setările browserului, apoi apasă ◎.";
+  toast(message, "error", 12000);
 }
 
 function setMyPosition(position) {
@@ -202,6 +236,7 @@ async function loadHavens() {
   });
 
   renderHavenFilters();
+  updateHero();
   if (state.havens.length === 0) {
     $("havenList").innerHTML = "<small>Locurile sigure nu sunt disponibile momentan.</small>";
   }
@@ -299,7 +334,7 @@ function navigateTo(haven) {
   state.infoWindow.close();
   setPicked("destination", { lat: haven.latitudine, lng: haven.longitudine }, haven.numeLocatie, false);
   findRoutes();
-  $("planPanel").scrollIntoView({ behavior: "smooth" });
+  showTab("routes");
 }
 
 // =====================================================================
@@ -386,6 +421,59 @@ function resolveOrigin() {
   return typed || null;
 }
 
+// ---------------------------------------------------------------- tabs and status card
+
+/** Shows one part of the panel; "map" only lowers the sheet so the whole map is visible (phones). */
+function showTab(name) {
+  if (name === "map") {
+    setSheet("collapsed");
+    return;
+  }
+  document.querySelectorAll("#tabbar button[data-tab]").forEach(button => {
+    button.classList.toggle("active", button.dataset.tab === name);
+  });
+  document.querySelectorAll(".tab-page").forEach(page => {
+    page.classList.toggle("hidden", page.dataset.page !== name);
+  });
+  const panel = document.querySelector(".panel");
+  if (panel.dataset.sheet === "collapsed") setSheet("half");
+  panel.scrollTop = 0;
+}
+
+function greetingForNow() {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return "Bună dimineața,";
+  if (hour >= 12 && hour < 18) return "Bună ziua,";
+  return "Bună seara,";
+}
+
+/** The coloured card at the top: open safe places before a trip, the countdown during one. */
+function updateHero() {
+  const hero = $("hero");
+  const trip = state.trip;
+
+  if (!trip) {
+    const night = new Date().getHours() >= 18 || new Date().getHours() < 6;
+    hero.className = "hero";
+    $("heroKicker").textContent = night ? "Pe drum în seara asta?" : "Pe drum azi?";
+    $("heroTitle").textContent = "Ajungi acasă în siguranță";
+    $("heroSub").textContent = "SafeRoute alege drumul cel mai sigur, nu doar cel mai scurt.";
+    $("heroStat").textContent = state.havens.filter(h => h.deschisAcum).length || "–";
+    $("heroStatLabel").textContent = "locuri sigure deschise acum";
+    return;
+  }
+
+  const alerting = !$("alertBox").classList.contains("hidden");
+  const ms = new Date(trip.oraEstimataSosire) - new Date();
+  const minutes = Math.ceil(Math.abs(ms) / 60000);
+  hero.className = "hero " + (alerting ? "alert" : "trip");
+  $("heroKicker").textContent = alerting ? "Alertă trimisă" : "Walk With Me activ";
+  $("heroTitle").textContent = trip.numeDestinatie || "Spre destinație";
+  $("heroSub").textContent = "Sosire estimată " + formatTime(trip.oraEstimataSosire) + " · persoanele de încredere te văd";
+  $("heroStat").textContent = ms >= 0 ? minutes : "+" + minutes;
+  $("heroStatLabel").textContent = ms >= 0 ? "minute până ajungi" : "minute întârziere";
+}
+
 // ---------------------------------------------------------------- start and destination
 
 function setOriginMode(mode) {
@@ -405,6 +493,7 @@ function setOriginMode(mode) {
 function togglePick(target) {
   if (state.reportMode) toggleReportMode();
   state.pickTarget = state.pickTarget === target ? null : target;
+  setSheet(state.pickTarget ? "collapsed" : "half"); // on a phone, show the map while picking
   $("btnPickOrigin").classList.toggle("active", state.pickTarget === "origin");
   $("btnPickDestination").classList.toggle("active", state.pickTarget === "destination");
   $("pickHint").classList.toggle("hidden", !state.pickTarget);
@@ -420,7 +509,7 @@ function setPicked(target, position, label, marker = true) {
   $(target).value = label;
   if (marker) {
     state.pickMarkers[target] = addPin(state.map, position, {
-      color: SAFE_ROUTE_COLOR, border: "#3b2a9e", glyph: target === "origin" ? "A" : "B", title: label
+      color: SAFE_ROUTE_COLOR, border: "#7a2445", glyph: target === "origin" ? "A" : "B", title: label
     });
   }
 }
@@ -678,6 +767,7 @@ async function resumeActiveTrip() {
 
 function showTrip() {
   const trip = state.trip;
+  showTab("routes");
   $("planPanel").classList.add("hidden");
   $("tripPanel").classList.remove("hidden");
   $("tripDestination").textContent = trip.numeDestinatie || "Destinație";
@@ -722,6 +812,7 @@ function updateRemainingTime() {
   $("tripRemaining").textContent = ms >= 0
     ? `Ajungi în aproximativ ${minutes} min.`
     : `Ai depășit ora estimată cu ${minutes} min.`;
+  updateHero();
 }
 
 function startPositionUpdates(simulate) {
@@ -792,6 +883,7 @@ function showAlert(message) {
   state.lastAlert = message;
   $("alertBanner").textContent = "⚠ " + message + " Persoana care te urmărește și contactele tale au fost anunțate.";
   $("alertBox").classList.remove("hidden");
+  updateHero();
   toast("Alertă trimisă: " + message, "error", 8000);
   if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
 }
@@ -799,6 +891,7 @@ function showAlert(message) {
 function hideAlert() {
   state.lastAlert = null;
   $("alertBox").classList.add("hidden");
+  if (state.trip) updateHero();
 }
 
 // ---------------------------------------------------------------- "I feel unsafe"
@@ -894,6 +987,7 @@ function endTrip(message) {
   $("planPanel").classList.remove("hidden");
   $("startBox").classList.add("hidden");
   $("routeList").innerHTML = `<div class="banner ok">${escapeHtml(message)}</div>`;
+  updateHero();
 
   clearTripMarkers();
   clearRouteLines();
@@ -937,6 +1031,7 @@ function toggleReportMode() {
   if (!state.reportMode && !hazardDescription()) return;
   if (state.pickTarget) togglePick(state.pickTarget);
   state.reportMode = !state.reportMode;
+  setSheet(state.reportMode ? "collapsed" : "half");
   $("btnReportOnMap").classList.toggle("ok", state.reportMode);
   $("btnReportOnMap").textContent = state.reportMode ? "Apasă pe hartă…" : "Aleg locul pe hartă";
   state.map.setOptions({ draggableCursor: state.reportMode ? "crosshair" : null });

@@ -55,7 +55,7 @@ function render() {
   if (trip.ultimaAlerta) showAlert(trip.ultimaAlerta);
 
   if (trip.traseu && trip.traseu.length) {
-    new google.maps.Polyline({ path: trip.traseu, map: view.map, strokeColor: "#6d4cf5", strokeOpacity: 0.6, strokeWeight: 6 });
+    new google.maps.Polyline({ path: trip.traseu, map: view.map, strokeColor: "#b23a64", strokeOpacity: 0.6, strokeWeight: 6 });
   }
   addPin(view.map, { lat: trip.latPlecare, lng: trip.longPlecare }, { color: "#6b7280", glyph: "A", title: "Plecare" });
   addPin(view.map, { lat: trip.latDestinatie, lng: trip.longDestinatie },

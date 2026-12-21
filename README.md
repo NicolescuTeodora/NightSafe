@@ -5,8 +5,6 @@
 🌐 **Live demo:** https://nightsafe-teo.onrender.com
 *(free hosting – the first load can take up to a minute)*
 
-🇷🇴 Documentația completă în română: [README.ro.md](README.ro.md)
-
 University project (Software Engineering, Technical University of Cluj-Napoca, 2026) – idea, features and architecture by Teodora-Simina Nicolescu, built with AI-assisted development (Claude).
 
 ---

@@ -42,3 +42,5 @@ build/
 data/
 config/secrets.properties
 
+.idea/
+
